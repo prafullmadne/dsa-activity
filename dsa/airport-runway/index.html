@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Airport Runway - DSA Priority Queue Game</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- ==================== MENU SCREEN ==================== -->
+    <div id="menu-screen" class="screen active">
+        <div class="menu-bg">
+            <div class="menu-cloud mc1"></div>
+            <div class="menu-cloud mc2"></div>
+            <div class="menu-cloud mc3"></div>
+            <div class="menu-plane mp1">✈️</div>
+            <div class="menu-plane mp2">🛩️</div>
+            <div class="menu-container">
+                <div class="menu-icon">✈️</div>
+                <h1 class="menu-title">AIRPORT RUNWAY</h1>
+                <p class="menu-subtitle">Priority Queue & Binary Min-Heap Simulation</p>
+                <p class="menu-desc">You are an Air Traffic Controller. Land the planes in the correct priority order!</p>
+                <div class="menu-buttons">
+                    <button id="btn-start" class="btn btn-primary btn-large">🛫 Start Game</button>
+                    <button id="btn-difficulty" class="btn btn-secondary">📊 Difficulty: Medium</button>
+                    <button id="btn-learn" class="btn btn-info">📚 Learn DSA</button>
+                    <button id="btn-sound-menu" class="btn btn-ghost">🔊 Sound: ON</button>
+                </div>
+                <p class="menu-footer">DSA Activity — Priority Queue using Min-Heap in C</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== GAME SCREEN ==================== -->
+    <div id="game-screen" class="screen">
+        <!-- Game Header Bar -->
+        <div class="game-header">
+            <button id="btn-home" class="btn btn-sm" title="Home">🏠 HOME</button>
+            <h2 class="game-title">AIRPORT RUNWAY</h2>
+            <div class="header-right">
+                <button id="btn-pause" class="btn btn-sm" title="Pause">⏸ Pause</button>
+                <button id="btn-sound-game" class="btn btn-sm" title="Sound">🔊</button>
+            </div>
+        </div>
+
+        <!-- Game Body -->
+        <div class="game-body">
+            <!-- Main Game Area -->
+            <div class="game-area">
+                <!-- Sky -->
+                <div id="sky">
+                    <!-- Clouds -->
+                    <div class="cloud c1"></div>
+                    <div class="cloud c2"></div>
+                    <div class="cloud c3"></div>
+                    <div class="cloud c4"></div>
+
+                    <!-- Control Tower -->
+                    <div class="control-tower">
+                        <div class="tower-top">
+                            <div class="tower-window"></div>
+                        </div>
+                        <div class="tower-mid"></div>
+                        <div class="tower-body"></div>
+                        <div class="tower-base"></div>
+                    </div>
+
+                    <!-- Planes will be injected here -->
+                    <div id="planes-container"></div>
+
+                    <!-- Landing zone indicator -->
+                    <div id="landing-zone" class="hidden">
+                        <span>⬇ LANDING ⬇</span>
+                    </div>
+                </div>
+
+                <!-- Runway -->
+                <div id="runway">
+                    <div class="runway-surface">
+                        <div class="runway-stripe"></div>
+                        <div class="runway-stripe"></div>
+                        <div class="runway-stripe"></div>
+                        <div class="runway-stripe"></div>
+                        <div class="runway-stripe"></div>
+                        <div class="runway-stripe"></div>
+                        <div class="runway-stripe"></div>
+                        <div class="runway-stripe"></div>
+                        <div class="runway-stripe"></div>
+                        <div class="runway-stripe"></div>
+                        <div class="runway-stripe"></div>
+                        <div class="runway-stripe"></div>
+                    </div>
+                    <div class="runway-edge top-edge"></div>
+                    <div class="runway-edge bottom-edge"></div>
+                </div>
+
+                <!-- Grass -->
+                <div class="grass">
+                    <div class="grass-dark"></div>
+                </div>
+            </div>
+
+            <!-- Side Panel -->
+            <div class="side-panel">
+                <!-- Statistics -->
+                <div class="stats-panel">
+                    <h3 class="panel-title">📊 STATISTICS</h3>
+                    <div class="stat-grid">
+                        <div class="stat-item">
+                            <span class="stat-label">Score</span>
+                            <span class="stat-value" id="score">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Lives</span>
+                            <span class="stat-value" id="lives">❤️❤️❤️</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Landings</span>
+                            <span class="stat-value" id="landings-count">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Crashes</span>
+                            <span class="stat-value" id="crashes-count">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Waiting</span>
+                            <span class="stat-value" id="waiting-count">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Time</span>
+                            <span class="stat-value" id="timer">00:00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Priority Queue Panel -->
+                <div class="pq-panel">
+                    <h3 class="panel-title">📋 PRIORITY QUEUE</h3>
+                    <div class="pq-header-row">
+                        <span>Rank</span>
+                        <span>Flight</span>
+                        <span>Status</span>
+                        <span>Fuel</span>
+                    </div>
+                    <div id="pq-list">
+                        <div class="pq-empty">No planes in queue</div>
+                    </div>
+                </div>
+
+                <!-- Heap Array Display -->
+                <div class="heap-array-panel">
+                    <h4 class="panel-subtitle">Heap Array</h4>
+                    <div id="heap-array-display" class="heap-array"></div>
+                </div>
+
+                <!-- Land Controls -->
+                <div class="land-section">
+                    <div class="selected-info" id="selected-info">
+                        Click a plane to select it
+                    </div>
+                    <button id="btn-land" class="btn btn-land" disabled>🛬 LAND</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div id="pause-overlay" class="overlay hidden">
+            <div class="overlay-box">
+                <h2>⏸ PAUSED</h2>
+                <p>Game is paused</p>
+                <div class="overlay-buttons">
+                    <button id="btn-resume" class="btn btn-primary">▶ Resume</button>
+                    <button id="btn-restart" class="btn btn-secondary">🔄 Restart</button>
+                    <button id="btn-quit" class="btn btn-ghost">🏠 Quit to Menu</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification Area -->
+        <div id="notification" class="notification hidden"></div>
+    </div>
+
+    <!-- ==================== GAME OVER SCREEN ==================== -->
+    <div id="gameover-screen" class="screen">
+        <div class="go-container">
+            <div class="go-icon">💥</div>
+            <h1 class="go-title">GAME OVER</h1>
+            <p class="go-subtitle">All lives lost!</p>
+
+            <div class="go-stats">
+                <div class="go-stat">
+                    <span class="go-stat-label">Final Score</span>
+                    <span class="go-stat-value" id="go-score">0</span>
+                </div>
+                <div class="go-stat">
+                    <span class="go-stat-label">Successful Landings</span>
+                    <span class="go-stat-value" id="go-landings">0</span>
+                </div>
+                <div class="go-stat">
+                    <span class="go-stat-label">Crashes</span>
+                    <span class="go-stat-value" id="go-crashes">0</span>
+                </div>
+                <div class="go-stat">
+                    <span class="go-stat-label">Total Handled</span>
+                    <span class="go-stat-value" id="go-total">0</span>
+                </div>
+                <div class="go-stat">
+                    <span class="go-stat-label">Accuracy</span>
+                    <span class="go-stat-value" id="go-accuracy">0%</span>
+                </div>
+                <div class="go-stat highlight">
+                    <span class="go-stat-label">Rating</span>
+                    <span class="go-stat-value" id="go-rating">-</span>
+                </div>
+            </div>
+
+            <div class="go-buttons">
+                <button id="btn-play-again" class="btn btn-primary btn-large">🔄 Play Again</button>
+                <button id="btn-main-menu" class="btn btn-secondary">🏠 Main Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== LEARN DSA SCREEN ==================== -->
+    <div id="learn-screen" class="screen">
+        <div class="learn-wrapper">
+            <!-- Learn Header -->
+            <div class="learn-header">
+                <button id="btn-back-menu" class="btn btn-sm">← Back to Menu</button>
+                <h2>📚 LEARN DSA — Priority Queue & Min-Heap</h2>
+            </div>
+
+            <!-- Tabs -->
+            <div class="learn-tabs">
+                <button class="tab active" data-tab="overview">Overview</button>
+                <button class="tab" data-tab="insertion">Insertion</button>
+                <button class="tab" data-tab="extraction">Extraction</button>
+                <button class="tab" data-tab="complexity">Complexity</button>
+                <button class="tab" data-tab="code">C Code</button>
+                <button class="tab" data-tab="demo">🔬 Interactive Demo</button>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="learn-content">
+
+                <!-- OVERVIEW TAB -->
+                <div id="tab-overview" class="tab-panel active">
+                    <h3>What is a Priority Queue?</h3>
+                    <p>A <strong>Priority Queue</strong> is an abstract data type where each element has a <em>priority</em> associated with it. Elements with higher priority are served before elements with lower priority.</p>
+                    <p>Unlike a regular queue (FIFO), a priority queue dequeues based on priority, not insertion order.</p>
+
+                    <div class="learn-card">
+                        <h4>🏥 Real-World Analogy: Hospital Emergency Room</h4>
+                        <p>In a hospital ER, patients are treated based on severity, not arrival order. A heart attack patient gets priority over someone with a cold, even if the cold patient arrived first.</p>
+                    </div>
+
+                    <h3>What is a Binary Min-Heap?</h3>
+                    <p>A <strong>Binary Min-Heap</strong> is a complete binary tree where the value of each node is <em>less than or equal to</em> the values of its children. The minimum element is always at the root.</p>
+
+                    <div class="learn-card">
+                        <h4>📐 Properties of a Binary Min-Heap</h4>
+                        <ul>
+                            <li><strong>Complete Binary Tree:</strong> All levels are fully filled except possibly the last, which is filled from left to right.</li>
+                            <li><strong>Heap Property:</strong> Parent ≤ Children (for min-heap).</li>
+                            <li><strong>Array Representation:</strong> For node at index <code>i</code>:
+                                <ul>
+                                    <li>Parent: <code>(i - 1) / 2</code></li>
+                                    <li>Left Child: <code>2 * i + 1</code></li>
+                                    <li>Right Child: <code>2 * i + 2</code></li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <h3>Why is a Heap suitable for Airport Runway Management?</h3>
+                    <div class="learn-card highlight">
+                        <ul>
+                            <li>✈️ <strong>O(log n) insertion:</strong> New planes can be added efficiently.</li>
+                            <li>🛬 <strong>O(log n) extraction:</strong> The highest-priority plane can be quickly identified and removed.</li>
+                            <li>🔄 <strong>Dynamic priorities:</strong> Fuel changes can update priorities efficiently.</li>
+                            <li>📊 <strong>O(1) peek:</strong> The controller can always see which plane should land next.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- INSERTION TAB -->
+                <div id="tab-insertion" class="tab-panel">
+                    <h3>Insertion (insertPlane) — O(log n)</h3>
+                    <p>When a new airplane arrives, it must be added to the priority queue while maintaining the min-heap property.</p>
+
+                    <div class="learn-steps">
+                        <div class="step">
+                            <div class="step-num">1</div>
+                            <div class="step-content">
+                                <h4>Add at the end</h4>
+                                <p>Place the new plane at the next available position in the array (last index).</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-num">2</div>
+                            <div class="step-content">
+                                <h4>HeapifyUp (Bubble Up)</h4>
+                                <p>Compare the new element with its parent. If it has higher priority (smaller value), swap them. Repeat until the heap property is restored or the root is reached.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="learn-card">
+                        <h4>📊 Visual Example</h4>
+                        <p>Inserting an emergency plane into an existing heap:</p>
+                        <pre class="code-block">
+Before (heap array):  [Fuel:30, Fuel:50, Fuel:80]
+
+Insert EMERGENCY (Fuel:85):
+  Array: [Fuel:30, Fuel:50, Fuel:80, EMRG:85]
+  
+HeapifyUp: EMRG:85 vs parent Fuel:50 → EMERGENCY wins → swap
+  Array: [Fuel:30, EMRG:85, Fuel:80, Fuel:50]
+  
+HeapifyUp: EMRG:85 vs parent Fuel:30 → EMERGENCY wins → swap
+  Array: [EMRG:85, Fuel:30, Fuel:80, Fuel:50]
+
+Result: Emergency plane is now at root (highest priority)!</pre>
+                    </div>
+                </div>
+
+                <!-- EXTRACTION TAB -->
+                <div id="tab-extraction" class="tab-panel">
+                    <h3>Extraction (extractMin) — O(log n)</h3>
+                    <p>When a plane lands, we remove the highest-priority element (root) from the heap.</p>
+
+                    <div class="learn-steps">
+                        <div class="step">
+                            <div class="step-num">1</div>
+                            <div class="step-content">
+                                <h4>Save the root</h4>
+                                <p>The root element (index 0) is the highest-priority plane. Save it for return.</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-num">2</div>
+                            <div class="step-content">
+                                <h4>Move last to root</h4>
+                                <p>Copy the last element in the array to the root position. Remove the last element.</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-num">3</div>
+                            <div class="step-content">
+                                <h4>HeapifyDown (Sink Down)</h4>
+                                <p>Compare the new root with its children. Swap with the highest-priority child. Repeat until the heap property is restored or a leaf is reached.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="learn-card">
+                        <h4>📊 Visual Example</h4>
+                        <pre class="code-block">
+Before: [EMRG:85, Fuel:30, Fuel:80, Fuel:50]
+                 
+Extract root (EMRG:85) → This plane lands!
+
+Move last (Fuel:50) to root:
+  Array: [Fuel:50, Fuel:30, Fuel:80]
+
+HeapifyDown: Fuel:50 vs children Fuel:30, Fuel:80
+  → Fuel:30 has higher priority → swap
+  Array: [Fuel:30, Fuel:50, Fuel:80]
+
+Result: Heap property restored! Next to land: Fuel 30%</pre>
+                    </div>
+                </div>
+
+                <!-- COMPLEXITY TAB -->
+                <div id="tab-complexity" class="tab-panel">
+                    <h3>Time & Space Complexity</h3>
+
+                    <table class="complexity-table">
+                        <thead>
+                            <tr>
+                                <th>Operation</th>
+                                <th>Time</th>
+                                <th>Explanation</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>insertPlane()</code></td>
+                                <td><strong>O(log n)</strong></td>
+                                <td>Append at end + heapifyUp (tree height = log n)</td>
+                            </tr>
+                            <tr>
+                                <td><code>extractMin()</code></td>
+                                <td><strong>O(log n)</strong></td>
+                                <td>Swap root with last + heapifyDown</td>
+                            </tr>
+                            <tr>
+                                <td><code>heapifyUp()</code></td>
+                                <td><strong>O(log n)</strong></td>
+                                <td>Traverse from leaf to root (at most h levels)</td>
+                            </tr>
+                            <tr>
+                                <td><code>heapifyDown()</code></td>
+                                <td><strong>O(log n)</strong></td>
+                                <td>Traverse from root to leaf (at most h levels)</td>
+                            </tr>
+                            <tr>
+                                <td><code>peekMin()</code></td>
+                                <td><strong>O(1)</strong></td>
+                                <td>Direct access to index 0</td>
+                            </tr>
+                            <tr>
+                                <td><code>isEmpty()</code></td>
+                                <td><strong>O(1)</strong></td>
+                                <td>Check size variable</td>
+                            </tr>
+                            <tr>
+                                <td><code>getHeapSize()</code></td>
+                                <td><strong>O(1)</strong></td>
+                                <td>Return size variable</td>
+                            </tr>
+                            <tr>
+                                <td><code>updateFuel()</code></td>
+                                <td><strong>O(n)</strong></td>
+                                <td>Linear search O(n) + heapify O(log n)</td>
+                            </tr>
+                            <tr>
+                                <td><code>removePlane()</code></td>
+                                <td><strong>O(n)</strong></td>
+                                <td>Linear search O(n) + heapify O(log n)</td>
+                            </tr>
+                            <tr>
+                                <td><code>displayHeap()</code></td>
+                                <td><strong>O(n)</strong></td>
+                                <td>Iterate over all elements</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="learn-card">
+                        <h4>💾 Space Complexity</h4>
+                        <p><strong>O(n)</strong> — We store n planes in an array. The heap uses a fixed-size array of MAX_HEAP_SIZE = 20, so the space is O(1) if we consider the max size constant.</p>
+                    </div>
+
+                    <div class="learn-card highlight">
+                        <h4>🤔 Why not use a sorted array instead?</h4>
+                        <table class="complexity-table">
+                            <thead><tr><th>Operation</th><th>Sorted Array</th><th>Binary Heap</th></tr></thead>
+                            <tbody>
+                                <tr><td>Insert</td><td>O(n)</td><td><strong>O(log n)</strong> ✓</td></tr>
+                                <tr><td>Extract Min</td><td>O(1) or O(n)</td><td><strong>O(log n)</strong></td></tr>
+                                <tr><td>Both combined</td><td>O(n)</td><td><strong>O(log n)</strong> ✓</td></tr>
+                            </tbody>
+                        </table>
+                        <p>A heap gives us O(log n) for <em>both</em> insertion and extraction — the best balance for a priority queue!</p>
+                    </div>
+                </div>
+
+                <!-- C CODE TAB -->
+                <div id="tab-code" class="tab-panel">
+                    <h3>C Implementation — Key Functions</h3>
+
+                    <h4>Plane Structure</h4>
+                    <pre class="code-block c-code">typedef struct {
+    int flight_id;      // Unique flight ID (e.g., 101)
+    int fuel_level;     // Fuel percentage (0-100)
+    int is_emergency;   // 1 = emergency, 0 = normal
+    int arrival_time;   // Arrival order for tie-breaking
+} Plane;</pre>
+
+                    <h4>Comparator (Priority Rules)</h4>
+                    <pre class="code-block c-code">int comparePlanes(const Plane* a, const Plane* b) {
+    // Rule 1: Emergency ALWAYS comes first
+    if (a->is_emergency && !b->is_emergency) return -1;
+    if (!a->is_emergency && b->is_emergency) return 1;
+    
+    // Rule 2: Lower fuel = higher priority
+    if (a->fuel_level != b->fuel_level)
+        return a->fuel_level - b->fuel_level;
+    
+    // Rule 3: Earlier arrival = higher priority
+    return a->arrival_time - b->arrival_time;
+}</pre>
+
+                    <h4>HeapifyUp</h4>
+                    <pre class="code-block c-code">void heapifyUp(MinHeap* heap, int index) {
+    while (index > 0) {
+        int parentIdx = (index - 1) / 2;
+        if (comparePlanes(&heap->planes[index],
+                          &heap->planes[parentIdx]) < 0) {
+            swap(&heap->planes[index], &heap->planes[parentIdx]);
+            index = parentIdx;
+        } else {
+            break;
+        }
+    }
+}</pre>
+
+                    <h4>HeapifyDown</h4>
+                    <pre class="code-block c-code">void heapifyDown(MinHeap* heap, int index) {
+    int smallest = index;
+    int left = 2 * index + 1;
+    int right = 2 * index + 2;
+    
+    if (left < heap->size &&
+        comparePlanes(&heap->planes[left],
+                      &heap->planes[smallest]) < 0)
+        smallest = left;
+    
+    if (right < heap->size &&
+        comparePlanes(&heap->planes[right],
+                      &heap->planes[smallest]) < 0)
+        smallest = right;
+    
+    if (smallest != index) {
+        swap(&heap->planes[index], &heap->planes[smallest]);
+        heapifyDown(heap, smallest);
+    }
+}</pre>
+
+                    <h4>Insert</h4>
+                    <pre class="code-block c-code">int insertPlane(MinHeap* heap, int flight_id,
+                int fuel_level, int is_emergency,
+                int arrival_time) {
+    if (heap->size >= MAX_HEAP_SIZE) return -1;
+    
+    Plane newPlane = {flight_id, fuel_level,
+                      is_emergency, arrival_time};
+    heap->planes[heap->size] = newPlane;
+    heap->size++;
+    heapifyUp(heap, heap->size - 1);
+    return 0;
+}</pre>
+
+                    <h4>Extract Min</h4>
+                    <pre class="code-block c-code">Plane extractMin(MinHeap* heap) {
+    Plane emptyPlane = {-1, -1, 0, -1};
+    if (isEmpty(heap)) return emptyPlane;
+    
+    Plane minPlane = heap->planes[0];
+    heap->size--;
+    if (heap->size > 0) {
+        heap->planes[0] = heap->planes[heap->size];
+        heapifyDown(heap, 0);
+    }
+    return minPlane;
+}</pre>
+                </div>
+
+                <!-- INTERACTIVE DEMO TAB -->
+                <div id="tab-demo" class="tab-panel">
+                    <h3>🔬 Interactive Heap Demo</h3>
+                    <p>Add and remove planes to see how the Binary Min-Heap restructures itself in real time!</p>
+
+                    <div class="demo-controls">
+                        <div class="demo-input-group">
+                            <label>Fuel Level:
+                                <input type="number" id="demo-fuel" min="1" max="100" value="50" class="demo-input">
+                            </label>
+                            <label class="demo-checkbox">
+                                <input type="checkbox" id="demo-emergency"> Emergency
+                            </label>
+                        </div>
+                        <div class="demo-buttons">
+                            <button id="demo-add" class="btn btn-primary btn-sm">➕ Insert Plane</button>
+                            <button id="demo-extract" class="btn btn-secondary btn-sm">⬆ Extract Min</button>
+                            <button id="demo-reset" class="btn btn-ghost btn-sm">🔄 Reset</button>
+                        </div>
+                    </div>
+
+                    <div class="demo-info" id="demo-info"></div>
+
+                    <div class="demo-viz-container">
+                        <div class="demo-viz-section">
+                            <h4>Binary Tree Representation</h4>
+                            <div id="heap-tree-viz" class="heap-tree-viz">
+                                <p class="empty-msg">Add planes to see the tree</p>
+                            </div>
+                        </div>
+                        <div class="demo-viz-section">
+                            <h4>Array Representation</h4>
+                            <div id="demo-array-viz" class="demo-array-viz">
+                                <p class="empty-msg">Heap array is empty</p>
+                            </div>
+                            <div class="index-labels" id="demo-index-labels"></div>
+                        </div>
+                    </div>
+
+                    <div class="demo-log">
+                        <h4>Operation Log</h4>
+                        <div id="demo-log-content" class="demo-log-content">
+                            <p class="log-entry">Ready. Add a plane to begin.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SCRIPTS ==================== -->
+    <script src="js/heap.js"></script>
+    <script src="js/game.js"></script>
+
+</body>
+</html>
